@@ -22,6 +22,14 @@ export XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
 
 # Closing Chromium (Alt+F4, Ctrl+W, crash) brings it straight back.
 while true; do
+    # The flock above means no other kiosk Chromium uses this profile, so a
+    # Singleton lock left there is stale (power cut, crash). Chromium refuses
+    # a lock that names another hostname and exits at once, which kept the
+    # station on the desktop after the Pi was renamed.
+    rm -f "$HOME/.config/ffa-kiosk-chromium/Singleton"*
+    # Every start leaves a 4 MB metrics file here; with Chromium exiting at
+    # once and this loop restarting it, they filled the 234 GB disk in a day.
+    rm -rf "$HOME/.config/ffa-kiosk-chromium/DeferredBrowserMetrics"
     # A dedicated profile: with the default one, a Chromium already open by
     # hand would receive the URL and this one would exit at once.
     /usr/bin/chromium-browser \
