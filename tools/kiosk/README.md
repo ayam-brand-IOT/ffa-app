@@ -30,3 +30,18 @@ Run as the desktop user, from this folder:
 
 The first install keeps the original `~/.config/wayfire.ini` as
 `wayfire.ini.before-ffa-kiosk`.
+
+## If the screen doesn't come up
+
+Check the disk first: `df -h /`. On 2026-11-04 the kiosk was dead with the disk
+100% full. After the Pi was renamed (raspberrypi → ffa-station), the Chromium
+profile kept a `SingletonLock` naming the old host; Chromium took the profile
+as in use by another computer and exited at once, the session restarted it
+every 2 s, and each start left a 4 MB file in `DeferredBrowserMetrics`
+(192 GB in about a day).
+
+`ffa-kiosk-session` now removes the `Singleton*` files and
+`DeferredBrowserMetrics` of `~/.config/ffa-kiosk-chromium` before each start.
+The flock already allows one kiosk per session, so any lock left there is
+stale. After updating the script, run `./install.sh` again so the copy in
+`~/.local/bin` is updated.
